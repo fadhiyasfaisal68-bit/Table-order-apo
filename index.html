@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableOrder SaaS</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #22c55e;
+      --btn-text: #052e16;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 96px; transition: background 0.2s ease, color 0.2s ease; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    header h1 { font-size: 1.05rem; font-weight: 700; }
+    .container { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.lbl { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, button { font-size: 0.98rem; border-radius: 10px; padding: 11px 13px; border: 1px solid var(--border); }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="url"] {
+      background: rgba(0,0,0,0.28); color: var(--text); width: 100%;
+    }
+    input[type="color"] { width: 100%; height: 44px; padding: 3px; background: transparent; cursor: pointer; }
+    input[type="file"] { width: 100%; background: rgba(0,0,0,0.22); color: var(--muted); font-size: 0.86rem; }
+    button { background: var(--accent); color: var(--btn-text); font-weight: 700; border: none; cursor: pointer; }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: rgba(255,255,255,0.1); color: var(--text); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.blue { background: var(--blue); color: #fff; }
+    button.sm { padding: 7px 12px; font-size: 0.85rem; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .badge.active, .badge.completed { background: rgba(34,197,94,0.18); color: #22c55e; }
+    .badge.blocked { background: rgba(239,68,68,0.18); color: #ef4444; }
+    .badge.acquired { background: rgba(245,158,11,0.18); color: #f59e0b; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tabs button { flex: 1; min-width: 92px; background: var(--card); color: var(--muted); border: 1px solid var(--border); }
+    .tabs button.active { background: var(--text); color: var(--bg); }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 30; }
+    .hidden { display: none !important; }
+    .center { text-align: center; padding: 28px 16px; }
+    .big-status { font-size: 1.5rem; font-weight: 800; margin: 12px 0; }
+    .item-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .item-line:last-child { border-bottom: none; }
+    .menu-card { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+    .menu-thumb { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border); background: rgba(0,0,0,0.25); }
+    .qr-box { background: #fff; padding: 10px; border-radius: 10px; display: inline-block; margin-top: 8px; }
+    code { background: rgba(0,0,0,0.35); padding: 6px 8px; border-radius: 6px; font-size: 0.78rem; word-break: break-all; display: block; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="headerTitle">TableOrder SaaS</h1>
+  <div id="headerRight"></div>
+</header>
+
+<div class="container">
+  <!-- HOME -->
+  <div id="view-home" class="hidden stack">
+    <div class="card center">
+      <h2 style="margin-bottom:8px;">QR Table Ordering SaaS</h2>
+      <p class="muted" style="margin-bottom:18px;">Isolated multi-tenant menus, QR codes & no-code styling</p>
+      <div class="stack">
+        <button class="blue" onclick="go('#super')">Super Controller (Owner)</button>
+        <button class="secondary" onclick="go('#admin')">Restaurant Login (Client)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="view-login" class="hidden">
+    <div class="card stack">
+      <h2 id="loginHeading">Sign In</h2>
+      <p class="muted" id="loginSub">Enter your assigned credentials.</p>
+      <input type="email" id="loginEmail" placeholder="Email address" />
+      <input type="password" id="loginPass" placeholder="Password" />
+      <button id="loginBtn">Sign In</button>
+      <p id="loginErr" class="muted" style="color:#ef4444;"></p>
+      <button class="secondary sm" onclick="go('#')">Back Home</button>
+    </div>
+  </div>
+
+  <!-- SUPER CONTROLLER -->
+  <div id="view-super" class="hidden">
+    <div class="card stack">
+      <h3>Onboard New Client Restaurant</h3>
+      <input type="text" id="newRestId" placeholder="Slug ID (e.g. foodies-cafe)" />
+      <input type="text" id="newRestName" placeholder="Restaurant Name" />
+      <input type="email" id="newRestOwner" placeholder="Client Owner Email (must match Auth user)" />
+      <input type="date" id="newRestExpiry" />
+      <div class="grid-2">
+        <div><label class="lbl">Background</label><input type="color" id="newBg" value="#0f1115" /></div>
+        <div><label class="lbl">Card Surface</label><input type="color" id="newCard" value="#181b22" /></div>
+        <div><label class="lbl">Button Color</label><input type="color" id="newAccent" value="#22c55e" /></div>
+        <div><label class="lbl">Button Text</label><input type="color" id="newBtnText" value="#052e16" /></div>
+      </div>
+      <button id="addRestBtn">Create Isolated Restaurant</button>
+    </div>
+    <h3 style="margin:14px 0 8px;">Client Restaurants, Design & QR Codes</h3>
+    <div id="superList"></div>
+  </div>
+
+  <!-- RESTAURANT CONTROLLER -->
+  <div id="view-admin" class="hidden">
+    <div id="adminUnassigned" class="card center hidden">
+      <p class="big-status">No Restaurant Assigned</p>
+      <p class="muted">Ask the Super Controller to link your email to a restaurant profile.</p>
+    </div>
+    <div id="adminBlocked" class="card center hidden">
+      <div class="badge blocked">Account Blocked</div>
+      <p class="big-status">Subscription Paused</p>
+      <p class="muted">Contact the administrator to renew and restore ordering.</p>
+    </div>
+    <div id="adminMain" class="hidden">
+      <div class="tabs">
+        <button id="tabActive" class="active" onclick="switchAdminTab('active')">Order Acquired</button>
+        <button id="tabCompleted" onclick="switchAdminTab('completed')">Completed</button>
+        <button id="tabMenu" onclick="switchAdminTab('menu')">Menu</button>
+        <button id="tabDesign" onclick="switchAdminTab('design')">Design</button>
+      </div>
+
+      <div id="adminOrdersActive"></div>
+      <div id="adminOrdersCompleted" class="hidden"></div>
+
+      <div id="adminMenuPanel" class="hidden">
+        <div class="card stack">
+          <h3>Add Menu Item</h3>
+          <input type="text" id="mName" placeholder="Item name (e.g. Masala Chai)" />
+          <input type="number" id="mPrice" placeholder="Price (₹)" />
+          <input type="url" id="mPhotoUrl" placeholder="Photo URL (optional)" />
+          <div>
+            <label class="lbl">Or pick photo from phone (auto-compressed)</label>
+            <input type="file" id="mPhotoFile" accept="image/*" />
+          </div>
+          <img id="mPhotoPreview" class="menu-thumb hidden" alt="Preview" />
+          <button id="addMenuBtn">Add to Menu</button>
+        </div>
+        <div id="adminMenuList"></div>
+      </div>
+
+      <div id="adminDesignPanel" class="hidden">
+        <div class="card stack">
+          <h3>Customer Menu Theme (No Code)</h3>
+          <div class="grid-2">
+            <div><label class="lbl">Background Color</label><input type="color" id="dBg" /></div>
+            <div><label class="lbl">Card Color</label><input type="color" id="dCard" /></div>
+            <div><label class="lbl">Button Color</label><input type="color" id="dAccent" /></div>
+            <div><label class="lbl">Button Text Color</label><input type="color" id="dBtnText" /></div>
+          </div>
+          <div class="row">
+            <button id="saveDesignBtn">Save Theme</button>
+            <button class="secondary" id="resetDesignBtn">Reset Dark Default</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER QR MENU -->
+  <div id="view-customer" class="hidden">
+    <div id="custBlocked" class="card center hidden">
+      <div class="badge blocked">Unavailable</div>
+      <p class="big-status">Ordering Paused</p>
+      <p class="muted">This restaurant is currently not accepting orders.</p>
+    </div>
+    <div id="custMenuView">
+      <h2 id="custRestName">Loading...</h2>
+      <p class="muted" id="custTableLabel" style="margin-bottom:12px;"></p>
+      <div id="custMenuList"></div>
+    </div>
+    <div id="custOrderStatus" class="card center hidden">
+      <div id="custStatusBadge" class="badge acquired">Order Acquired</div>
+      <p class="big-status" id="custStatusText">Order Acquired</p>
+      <p class="muted" id="custOrderSub">Your order has been sent to the counter.</p>
+      <div id="custOrderItems" style="margin-top:14px; text-align:left;"></div>
+      <button class="secondary" style="margin-top:18px; width:100%;" id="orderAgainBtn">Order More Items</button>
+    </div>
+  </div>
+</div>
+
+<div id="cartBar" class="cart-bar hidden">
+  <div>
+    <div style="font-weight:700;" id="cartCount">0 items</div>
+    <div class="muted" id="cartTotal">₹0</div>
+  </div>
+  <button id="placeOrderBtn">Place Order</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import {
+    getFirestore, doc, setDoc, updateDoc, addDoc, collection,
+    onSnapshot, query, where, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import {
+    getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+  const SUPER_ADMIN_EMAIL = "fadhiyasfaisal68@gmail.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBJzkxcWjGIUBlBEPpYnFPto4OGc4VydrM",
+    authDomain: "table-order-saas.firebaseapp.com",
+    projectId: "table-order-saas",
+    storageBucket: "table-order-saas.firebasestorage.app",
+    messagingSenderId: "669512434022",
+    appId: "1:669512434022:web:6c6b4f2cd1af276f9408a7"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+
+  const $ = (id) => document.getElementById(id);
+  window.go = (h) => { window.location.hash = h; };
+
+  let currentUser = null;
+  let unsubs = [];
+  let cart = {}, currentMenu = [], activeRestId = "", activeTable = "1", unsubCustOrder = null;
+  let ordersSubscribedFor = "", draftPhotoData = "";
+
+  const DEFAULT_THEME = { bg: "#0f1115", card: "#181b22", accent: "#22c55e", btnText: "#052e16" };
+
+  function hexToRgb(hex) {
+    const clean = (hex || "#0f1115").replace("#", "");
+    const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function applyTheme(t = {}) {
+    const bg = t.bg || DEFAULT_THEME.bg;
+    const card = t.card || DEFAULT_THEME.card;
+    const accent = t.accent || DEFAULT_THEME.accent;
+    const btnText = t.btnText || DEFAULT_THEME.btnText;
+    const { r, g, b } = hexToRgb(bg);
+    const luma = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const isLight = luma > 0.58;
+
+    const root = document.documentElement.style;
+    root.setProperty("--bg", bg);
+    root.setProperty("--card", card);
+    root.setProperty("--accent", accent);
+    root.setProperty("--btn-text", btnText);
+    root.setProperty("--text", isLight ? "#111827" : "#f3f4f6");
+    root.setProperty("--muted", isLight ? "#4b5563" : "#9ca3af");
+    root.setProperty("--border", isLight ? "rgba(0,0,0,0.14)" : "#2a2f3a");
+  }
+
+  function clearUnsubs() { unsubs.forEach(u => u && u()); unsubs = []; ordersSubscribedFor = ""; }
+  function showOnly(id) {
+    ["view-home","view-login","view-super","view-admin","view-customer"].forEach(v => $(v).classList.add("hidden"));
+    $(id).classList.remove("hidden");
+    $("cartBar").classList.add("hidden");
+  }
+
+  function route() {
+    clearUnsubs();
+    applyTheme(DEFAULT_THEME);
+    const params = new URLSearchParams(window.location.search);
+    const r = params.get("r");
+    if (r) {
+      activeRestId = r.trim().toLowerCase();
+      activeTable = params.get("table") || "1";
+      openCustomerView();
+      return;
+    }
+    if (window.location.hash === "#super") {
+      if (!currentUser) return openLogin("Super Controller Login", "Sign in with fadhiyasfaisal68@gmail.com.");
+      if (currentUser.email.toLowerCase() !== SUPER_ADMIN_EMAIL.toLowerCase()) {
+        alert("Not authorized as Super Controller."); signOut(auth); return;
+      }
+      return openSuperView();
+    }
+    if (window.location.hash === "#admin") {
+      if (!currentUser) return openLogin("Restaurant Owner Login", "Sign in with your assigned restaurant account.");
+      return openAdminView();
+    }
+    $("headerTitle").textContent = "TableOrder SaaS";
+    $("headerRight").innerHTML = currentUser ? `<button class="secondary sm" id="logoutBtn">Logout</button>` : "";
+    if ($("logoutBtn")) $("logoutBtn").onclick = () => signOut(auth);
+    showOnly("view-home");
+  }
+
+  window.addEventListener("hashchange", route);
+  onAuthStateChanged(auth, (u) => { currentUser = u; route(); });
+
+  function openLogin(title, sub) {
+    $("headerTitle").textContent = "Sign In";
+    $("headerRight").innerHTML = "";
+    $("loginHeading").textContent = title;
+    $("loginSub").textContent = sub;
+    $("loginErr").textContent = "";
+    showOnly("view-login");
+  }
+  $("loginBtn").onclick = async () => {
+    try { await signInWithEmailAndPassword(auth, $("loginEmail").value.trim(), $("loginPass").value); }
+    catch (e) { $("loginErr").textContent = e.message; }
+  };
+
+  // Compress picked image to keep Firestore docs lightweight on free tier
+  function compressImage(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 480;
+          const scale = Math.min(1, maxW / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $("mPhotoFile").onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    draftPhotoData = await compressImage(file);
+    $("mPhotoPreview").src = draftPhotoData;
+    $("mPhotoPreview").classList.remove("hidden");
+  };
+
+  // SUPER CONTROLLER
+  function openSuperView() {
+    $("headerTitle").textContent = "Super Controller";
+    $("headerRight").innerHTML = `<button class="secondary sm" id="logoutBtn">Logout</button>`;
+    $("logoutBtn").onclick = () => signOut(auth);
+    showOnly("view-super");
+
+    unsubs.push(onSnapshot(collection(db, "restaurants"), (snap) => {
+      const box = $("superList");
+      box.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const t = d.theme || DEFAULT_THEME;
+        const isBlocked = d.status === "blocked";
+        const base = `${window.location.origin}${window.location.pathname}?r=${docSnap.id}&table=`;
+        const el = document.createElement("div");
+        el.className = "card stack";
+        el.innerHTML = `
+          <div class="row">
+            <div>
+              <strong>${d.name || docSnap.id}</strong>
+              <div class="muted">Owner: ${d.owner_email || "unassigned"} • Slug: ${docSnap.id}</div>
+            </div>
+            <span class="badge ${isBlocked ? 'blocked' : 'active'}">${d.status || 'active'}</span>
+          </div>
+          <div class="grid-2">
+            <div><label class="lbl">BG</label><input type="color" value="${t.bg || '#0f1115'}" data-tbg="${docSnap.id}" /></div>
+            <div><label class="lbl">Card</label><input type="color" value="${t.card || '#181b22'}" data-tcard="${docSnap.id}" /></div>
+            <div><label class="lbl">Button</label><input type="color" value="${t.accent || '#22c55e'}" data-tacc="${docSnap.id}" /></div>
+            <div><label class="lbl">Btn Text</label><input type="color" value="${t.btnText || '#052e16'}" data-ttxt="${docSnap.id}" /></div>
+          </div>
+          <div class="row">
+            <button class="secondary sm" data-savetheme="${docSnap.id}">Save Colors</button>
+            <input type="number" min="1" value="1" style="width:82px;" data-tbl="${docSnap.id}" />
+            <button class="secondary sm" data-genqr="${docSnap.id}">QR</button>
+            <button class="sm ${isBlocked ? '' : 'danger'}" data-toggle="${docSnap.id}" data-status="${d.status || 'active'}">
+              ${isBlocked ? 'Unblock' : 'Block'}
+            </button>
+          </div>
+          <div class="hidden" id="qr-${docSnap.id}">
+            <code>${base}1</code>
+            <div class="qr-box"><img id="qrimg-${docSnap.id}" alt="QR Code" width="160" height="160" /></div>
+          </div>
+        `;
+        box.appendChild(el);
+      });
+
+      box.querySelectorAll("[data-savetheme]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.savetheme;
+          await updateDoc(doc(db, "restaurants", id), {
+            theme: {
+              bg: box.querySelector(`[data-tbg="${id}"]`).value,
+              card: box.querySelector(`[data-tcard="${id}"]`).value,
+              accent: box.querySelector(`[data-tacc="${id}"]`).value,
+              btnText: box.querySelector(`[data-ttxt="${id}"]`).value
+            }
+          });
+          alert("Theme saved for " + id);
+        };
+      });
+
+      box.querySelectorAll("[data-toggle]").forEach(btn => {
+        btn.onclick = () => updateDoc(doc(db, "restaurants", btn.dataset.toggle), {
+          status: btn.dataset.status === "blocked" ? "active" : "blocked"
+        });
+      });
+
+      box.querySelectorAll("[data-genqr]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.genqr;
+          const tbl = box.querySelector(`[data-tbl="${id}"]`).value || "1";
+          const url = `${window.location.origin}${window.location.pathname}?r=${id}&table=${encodeURIComponent(tbl)}`;
+          const panel = $(`qr-${id}`);
+          panel.classList.remove("hidden");
+          panel.querySelector("code").textContent = url;
+          $(`qrimg-${id}`).src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(url)}`;
+        };
+      });
+    }));
+  }
+
+  $("addRestBtn").onclick = async () => {
+    const id = $("newRestId").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    const name = $("newRestName").value.trim();
+    const owner = $("newRestOwner").value.trim().toLowerCase();
+    if (!id || !name || !owner) return alert("Fill Slug ID, Name, and Client Owner Email.");
+    await setDoc(doc(db, "restaurants", id), {
+      name,
+      owner_email: owner,
+      plan_expiry: $("newRestExpiry").value || "",
+      status: "active",
+      menu: [],
+      theme: {
+        bg: $("newBg").value,
+        card: $("newCard").value,
+        accent: $("newAccent").value,
+        btnText: $("newBtnText").value
+      }
+    }, { merge: true });
+    $("newRestId").value = $("newRestName").value = $("newRestOwner").value = "";
+  };
+
+  // ISOLATED RESTAURANT CONTROLLER
+  function openAdminView() {
+    $("headerTitle").textContent = "Restaurant Portal";
+    $("headerRight").innerHTML = `<button class="secondary sm" id="logoutBtn">Logout</button>`;
+    $("logoutBtn").onclick = () => signOut(auth);
+    showOnly("view-admin");
+
+    const qOwner = query(collection(db, "restaurants"), where("owner_email", "==", currentUser.email.toLowerCase()));
+    unsubs.push(onSnapshot(qOwner, (snap) => {
+      if (snap.empty) {
+        $("adminMain").classList.add("hidden"); $("adminBlocked").classList.add("hidden"); $("adminUnassigned").classList.remove("hidden");
+        return;
+      }
+      const docSnap = snap.docs[0];
+      activeRestId = docSnap.id;
+      const d = docSnap.data();
+      $("headerTitle").textContent = d.name || activeRestId;
+      $("adminUnassigned").classList.add("hidden");
+
+      const t = d.theme || DEFAULT_THEME;
+      applyTheme(t);
+      $("dBg").value = t.bg || DEFAULT_THEME.bg;
+      $("dCard").value = t.card || DEFAULT_THEME.card;
+      $("dAccent").value = t.accent || DEFAULT_THEME.accent;
+      $("dBtnText").value = t.btnText || DEFAULT_THEME.btnText;
+
+      if (d.status === "blocked") {
+        $("adminMain").classList.add("hidden"); $("adminBlocked").classList.remove("hidden");
+        return;
+      }
+      $("adminBlocked").classList.add("hidden"); $("adminMain").classList.remove("hidden");
+      currentMenu = Array.isArray(d.menu) ? d.menu : [];
+      renderAdminMenu();
+      subscribeAdminOrders(activeRestId);
+    }));
+  }
+
+  function subscribeAdminOrders(restId) {
+    if (ordersSubscribedFor === restId) return;
+    ordersSubscribedFor = restId;
+    const qOrders = query(collection(db, "restaurants", restId, "orders"), orderBy("createdAt", "desc"));
+    unsubs.push(onSnapshot(qOrders, (snap) => {
+      const aBox = $("adminOrdersActive"), cBox = $("adminOrdersCompleted");
+      aBox.innerHTML = cBox.innerHTML = "";
+      let a = 0, c = 0;
+      snap.forEach((s) => {
+        const o = s.data();
+        const items = (o.items || []).map(i => `<div class="item-line"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join("");
+        const card = document.createElement("div");
+        card.className = "card stack";
+        if (o.status === "acquired") {
+          a++;
+          card.innerHTML = `<div class="row"><strong>Table ${o.table}</strong><span class="badge acquired">Order Acquired</span></div><div>${items}</div><div class="row"><strong>₹${o.total}</strong><button data-done="${s.id}">Completed</button></div>`;
+          aBox.appendChild(card);
+        } else {
+          c++;
+          card.innerHTML = `<div class="row"><strong>Table ${o.table}</strong><span class="badge completed">Completed</span></div><div class="muted">${items}</div><strong>₹${o.total}</strong>`;
+          cBox.appendChild(card);
+        }
+      });
+      if (!a) aBox.innerHTML = `<div class="card center muted">No active orders.</div>`;
+      if (!c) cBox.innerHTML = `<div class="card center muted">No completed orders yet.</div>`;
+      aBox.querySelectorAll("[data-done]").forEach(btn => {
+        btn.onclick = () => updateDoc(doc(db, "restaurants", activeRestId, "orders", btn.dataset.done), { status: "completed" });
+      });
+    }));
+  }
+
+  window.switchAdminTab = (t) => {
+    ["tabActive","tabCompleted","tabMenu","tabDesign"].forEach(id => $(id).classList.remove("active"));
+    ["adminOrdersActive","adminOrdersCompleted","adminMenuPanel","adminDesignPanel"].forEach(id => $(id).classList.add("hidden"));
+    if (t === "active") { $("tabActive").classList.add("active"); $("adminOrdersActive").classList.remove("hidden"); }
+    if (t === "completed") { $("tabCompleted").classList.add("active"); $("adminOrdersCompleted").classList.remove("hidden"); }
+    if (t === "menu") { $("tabMenu").classList.add("active"); $("adminMenuPanel").classList.remove("hidden"); }
+    if (t === "design") { $("tabDesign").classList.add("active"); $("adminDesignPanel").classList.remove("hidden"); }
+  };
+
+  function renderAdminMenu() {
+    const box = $("adminMenuList");
+    box.innerHTML = "";
+    currentMenu.forEach((item, i) => {
+      const el = document.createElement("div");
+      el.className = "card menu-card";
+      el.innerHTML = `
+        <div class="row" style="flex:1;">
+          ${item.photo ? `<img src="${item.photo}" class="menu-thumb" alt="${item.name}" />` : ""}
+          <div><strong>${item.name}</strong><div class="muted">₹${item.price}</div></div>
+        </div>
+        <button class="danger sm" data-del="${i}">Remove</button>
+      `;
+      box.appendChild(el);
+    });
+    box.querySelectorAll("[data-del]").forEach(btn => {
+      btn.onclick = () => updateDoc(doc(db, "restaurants", activeRestId), {
+        menu: currentMenu.filter((_, idx) => idx !== Number(btn.dataset.del))
+      });
+    });
+  }
+
+  $("addMenuBtn").onclick = async () => {
+    const name = $("mName").value.trim(), price = Number($("mPrice").value);
+    const photo = draftPhotoData || $("mPhotoUrl").value.trim();
+    if (!name || !price) return alert("Enter item name and price.");
+    await updateDoc(doc(db, "restaurants", activeRestId), {
+      menu: [...currentMenu, { id: Date.now().toString(), name, price, photo }]
+    });
+    $("mName").value = $("mPrice").value = $("mPhotoUrl").value = $("mPhotoFile").value = "";
+    draftPhotoData = "";
+    $("mPhotoPreview").classList.add("hidden");
+  };
+
+  $("saveDesignBtn").onclick = async () => {
+    await updateDoc(doc(db, "restaurants", activeRestId), {
+      theme: { bg: $("dBg").value, card: $("dCard").value, accent: $("dAccent").value, btnText: $("dBtnText").value }
+    });
+    alert("Design saved!");
+  };
+
+  $("resetDesignBtn").onclick = async () => {
+    await updateDoc(doc(db, "restaurants", activeRestId), { theme: DEFAULT_THEME });
+    applyTheme(DEFAULT_THEME);
+  };
+
+  // CUSTOMER QR MENU
+  function openCustomerView() {
+    showOnly("view-customer");
+    $("custTableLabel").textContent = `Table ${activeTable}`;
+    unsubs.push(onSnapshot(doc(db, "restaurants", activeRestId), (snap) => {
+      if (!snap.exists()) { $("custRestName").textContent = "Restaurant not found"; return; }
+      const d = snap.data();
+      applyTheme(d.theme || DEFAULT_THEME);
+      $("headerTitle").textContent = $("custRestName").textContent = d.name || activeRestId;
+      if (d.status === "blocked") {
+        $("custBlocked").classList.remove("hidden"); $("custMenuView").classList.add("hidden"); $("cartBar").classList.add("hidden");
+        return;
+      }
+      $("custBlocked").classList.add("hidden");
+      if ($("custOrderStatus").classList.contains("hidden")) $("custMenuView").classList.remove("hidden");
+      currentMenu = Array.isArray(d.menu) ? d.menu : [];
+      renderCustomerMenu();
+    }));
+  }
+
+  function renderCustomerMenu() {
+    const box = $("custMenuList");
+    box.innerHTML = "";
+    if (!currentMenu.length) { box.innerHTML = `<div class="card muted">No menu items yet.</div>`; return; }
+    currentMenu.forEach((item) => {
+      const qty = cart[item.id] || 0;
+      const el = document.createElement("div");
+      el.className = "card menu-card";
+      el.innerHTML = `
+        <div class="row" style="flex:1;">
+          ${item.photo ? `<img src="${item.photo}" class="menu-thumb" alt="${item.name}" />` : ""}
+          <div><strong>${item.name}</strong><div class="muted">₹${item.price}</div></div>
+        </div>
+        <div class="row">
+          ${qty > 0 ? `<button class="secondary sm" data-dec="${item.id}">-</button><span>${qty}</span>` : ""}
+          <button class="sm" data-inc="${item.id}">Add</button>
+        </div>
+      `;
+      box.appendChild(el);
+    });
+    box.querySelectorAll("[data-inc]").forEach(b => b.onclick = () => { cart[b.dataset.inc] = (cart[b.dataset.inc] || 0) + 1; renderCustomerMenu(); updateCartBar(); });
+    box.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => { cart[b.dataset.dec] = Math.max(0, (cart[b.dataset.dec] || 0) - 1); renderCustomerMenu(); updateCartBar(); });
+    updateCartBar();
+  }
+
+  function updateCartBar() {
+    let count = 0, total = 0;
+    currentMenu.forEach(i => { const q = cart[i.id] || 0; count += q; total += q * i.price; });
+    if (count > 0 && !$("custMenuView").classList.contains("hidden")) {
+      $("cartBar").classList.remove("hidden");
+      $("cartCount").textContent = `${count} item${count > 1 ? "s" : ""}`;
+      $("cartTotal").textContent = `₹${total}`;
+    } else $("cartBar").classList.add("hidden");
+  }
+
+  $("placeOrderBtn").onclick = async () => {
+    const items = []; let total = 0;
+    currentMenu.forEach(i => { const q = cart[i.id] || 0; if (q > 0) { items.push({ name: i.name, price: i.price, qty: q }); total += q * i.price; } });
+    if (!items.length) return;
+    const orderRef = await addDoc(collection(db, "restaurants", activeRestId, "orders"), {
+      table: activeTable, items, total, status: "acquired", createdAt: serverTimestamp()
+    });
+    cart = {};
+    $("cartBar").classList.add("hidden"); $("custMenuView").classList.add("hidden"); $("custOrderStatus").classList.remove("hidden");
+    $("custOrderItems").innerHTML = items.map(i => `<div class="item-line"><span>${i.qty}× ${i.name}</span><span>₹${i.price * i.qty}</span></div>`).join("");
+    if (unsubCustOrder) unsubCustOrder();
+    unsubCustOrder = onSnapshot(doc(db, "restaurants", activeRestId, "orders", orderRef.id), (snap) => {
+      if (!snap.exists()) return;
+      const done = snap.data().status === "completed";
+      $("custStatusBadge").className = `badge ${done ? "completed" : "acquired"}`;
+      $("custStatusBadge").textContent = $("custStatusText").textContent = done ? "Completed" : "Order Acquired";
+      $("custOrderSub").textContent = done ? "Your order is complete. Thank you!" : "Your order has been sent to the counter.";
+    });
+  };
+
+  $("orderAgainBtn").onclick = () => {
+    if (unsubCustOrder) unsubCustOrder();
+    $("custOrderStatus").classList.add("hidden"); $("custMenuView").classList.remove("hidden");
+    renderCustomerMenu();
+  };
+</script>
+</body>
+</html>
